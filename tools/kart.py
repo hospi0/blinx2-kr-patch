@@ -32,7 +32,7 @@ D('nek_banner01', 16, R(128, 9, 18, '아트 컬렉션 획득!/무비 컬렉션 �
 D('res_result_banner01', 20, R(235, 10, 30, '클리어 타임/보너스/이번 수입/전체 수입/총 소지금/발견한 비밀'), GY, None, al='r', y1=175); D('res_result_banner02', 19, R(8, 10, 24, '라이프:/아이템:/잡동사니:/시간 조작:/크리스탈:/남은 탄:/클리어:/골드:'), GY, None, al='l', x1=160)
 D('gal_taiki', 27, [(128, 33, '출격 준비')], (205, 225, 190), (50, 95, 30))
 D('vs_load', 23, [(256, 15, '세이브 데이터에서 팀 읽기')], GY, BK, 1); D('vs_load_odekake', 23, [(256, 15, '나들이 팩에서 팀 읽기')], GY, BK, 1); D('vs_no_tank', 23, [(256, 15, '전차를 쓸 수 없음')], GY, BK, 1); D('vs_side_guest', 23, [(256, 15, '게스트 팀 선택')], GY, BK, 1); D('vs_side_swe', 23, [(256, 15, '타임 스위퍼 게스트 팀 선택')], (160, 235, 110), (30, 80, 10), 1); D('vs_side_tom', 23, [(256, 15, '탐탐단 게스트 팀 선택')], (240, 150, 150), (110, 20, 25), 1)
-D('vs_pressstart', 23, [(256, 15, 'START 버튼을 누르세요')], (240, 225, 225), (150, 30, 40), 1); D('vs_waiting', 23, [(256, 15, '잠시 기다려 주세요')], (240, 225, 225), (150, 30, 40), 1); D('vs_port', 22, [(102, 13, '컨트롤러 단자')], GY, None, x1=198); D('bookmark', 20, [(64, 15.5, '체크포인트')], (250, 225, 225), (130, 15, 20)); D('h_b2_nowloading', 21, [(10, 12, '불러오는 중…')], WH, BK, 1, al='l', sq=1)
+D('vs_pressstart', 23, [(256, 15, 'START 버튼을 누르세요')], (240, 225, 225), (150, 30, 40), 1); D('vs_waiting', 23, [(256, 15, '잠시 기다려 주세요')], (240, 225, 225), (150, 30, 40), 1); D('vs_port', 22, [(102, 13, '컨트롤러 단자')], GY, None, x1=198); D('bookmark', 20, [(64, 15.5, '체크포인트')], (250, 225, 225), (130, 15, 20)); D('h_b2_nowloading', 22, [(8, 13, '불러오는 중…')], WH, BK, 1.5, al='l', big='fr')     # us 는 256×16(세로로 눌림) → 프·독·이·스판과 같은 256×32 로
 import plate as PL
 PN = {}
 FULL = [(0, 999, 0, 999)]
@@ -99,7 +99,7 @@ def background(n, us, sp):
     if sp['size'] == 46: q = PL.pm(us); o[:, :3] = q[:, :3]          # 단추 바깥 테두리 세로줄은 원본대로
     return PL.un(o)
 def make(n):
-    sp = S[n]; fd = sp.get('dir', 'dds'); ext = '.dds' if fd == 'dds' else '.mix'; us = PL.img(n, 'us') if fd == 'dds' else np.asarray(mix.load(os.path.join(C.X, 'lng_us', fd, n + '_us.mix'))).astype(np.float32); bg = background(n, us, sp); h, w = us.shape[:2]; rows = sp['rows']; f = lambda rs, W, H: K.mask(W, H, dict(font=K.kr_text.GOTH, size=sp['size'], lines=[(y, sp['al'], x, s) for x, y, s in rs], rects=[], pitch=0, edge=sp['sw'] if sp['st'] else 1, maxw=sp.get('maxw', w - 4)))
+    sp = S[n]; fd = sp.get('dir', 'dds'); ext = '.dds' if fd == 'dds' else '.mix'; us = PL.img(n, sp.get('big', 'us')) if fd == 'dds' else np.asarray(mix.load(os.path.join(C.X, 'lng_us', fd, n + '_us.mix'))).astype(np.float32); bg = background(n, us, sp); h, w = us.shape[:2]; rows = sp['rows']; f = lambda rs, W, H: K.mask(W, H, dict(font=K.kr_text.GOTH, size=sp['size'], lines=[(y, sp['al'], x, s) for x, y, s in rs], rects=[], pitch=0, edge=sp['sw'] if sp['st'] else 1, maxw=sp.get('maxw', w - 4)))
     if 'rot' in sp: x, y, s = rows[0]; m = f([(64, 32, s)], 128, 64); M = cv2.getRotationMatrix2D((64, 32), sp['rot'], 1); M[:, 2] += (x - 64, y - 32); m = cv2.warpAffine(m, M, (w, h), flags=cv2.INTER_CUBIC).clip(0, 1)
     elif sp.get('rmax'):                                           # 영화 목록: 글은 오른쪽 맞춤, 아이콘은 떼어 한글 바로 왼쪽으로 옮김
         m = np.zeros((h, w), np.float32)
@@ -107,11 +107,10 @@ def make(n):
             r = f([(x, y, s)], w, h); m = np.maximum(m, r); i = int(y // 25)
             if i == 9 or s == '-': continue
             v = (us[25 * i + 2:25 * i + 23, :, :3].max(-1) > 120).any(0); c = np.nonzero(v)[0]; c = c[c > 20]; q = [(c[k + 1] - c[k], -k) for k in range(len(c) - 1) if c[k] < c[0] + 42]; e = c[-max(q)[1]]; a, b = c[0] - 2, e + 3; L = np.nonzero(r.max(0) > .2)[0][0]; z = L - 5 - (b - a); bg[25 * i:25 * i + 25, z:z + b - a] = us[25 * i:25 * i + 25, a:b]
-    elif sp.get('sq'): m = cv2.resize(f(rows, w, h * 2), (w, h), interpolation=cv2.INTER_AREA)
     else: m = f(rows, w, h)
     full = lambda c: np.tile(np.float32(c), (h, w, 1)); c, a = bg[..., :3], bg[..., 3] / 255
-    if sp['st'] is not None: k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * sp['sw'] + 1,) * 2); c, a = K.over(full(sp['st']), np.clip(K.G(cv2.dilate(m, k), .55) * 1.05, 0, 1), c, a)
-    c, a = K.over(full(sp['col']), m, c, a); img = np.dstack([c.clip(0, 255), a.clip(0, 1) * 255]).round().astype(np.uint8); p = os.path.join(C.X, 'lng_us', fd, n + '_us' + ext); o = os.path.join(K.O, fd, n + '_us' + ext); open(o, 'wb').write(C.encode(p, img, us.astype(np.uint8), sp['col'] if 'clear' in sp and sp['st'] is None else None)); return us.astype(np.uint8), bg.astype(np.uint8), np.asarray(mix.load(o))
+    if sp['st'] is not None: k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(2 * sp['sw']) + 1,) * 2); c, a = K.over(full(sp['st']), np.clip(K.G(cv2.dilate(m, k), .55) * 1.05, 0, 1), c, a)
+    c, a = K.over(full(sp['col']), m, c, a); img = np.dstack([c.clip(0, 255), a.clip(0, 1) * 255]).round().astype(np.uint8); p = os.path.join(C.X, 'lng_' + sp.get('big', 'us'), fd, n + '_' + sp.get('big', 'us') + ext); o = os.path.join(K.O, fd, n + '_us' + ext); open(o, 'wb').write(C.encode(p, img, us.astype(np.uint8), sp['col'] if 'clear' in sp and sp['st'] is None else None)); return us.astype(np.uint8), bg.astype(np.uint8), np.asarray(mix.load(o))
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8'); T = []
     for n in sys.argv[1:] or S:

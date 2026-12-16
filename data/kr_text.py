@@ -34,6 +34,7 @@ def anchor(p):
 def _anchor(p):
     """'l'(왼쪽 정렬, x 기준) / 'g'(가운데 묶음) — 원본 그림의 글자 왼끝으로"""
     a = _np.asarray(_mix.load(p)).astype(int); v = (a[..., 3] > 150) & (a[..., :3].min(2) > 170); x = _np.nonzero(v.any(0))[0]; return a.shape[1], a.shape[0], int(x[0]) if len(x) else 999
+OVR = {'mv_01_0004a': '알겠습니다!', 'ev_r03s04_01d': '알겠습니다!'}      # 원문 그림은 같아도(了解！) 말하는 이가 달라 말투를 따로 줌: CEO 에게 · 늦게 온 대원
 def load_tr(f, d=None):
     d = d or f
     tr = {}
@@ -43,7 +44,7 @@ def load_tr(f, d=None):
     for l in open(os.path.join(_R, 'work', 'read', f + '.tsv'), encoding='utf-8'):
         k, n, _ = l.rstrip('\n').split('\t'); k = int(k)
         if k not in tr: continue
-        used.add(k); n = n[:-3] if n.endswith('_jp') else n; q = tr[k].split('/'); p = None
+        used.add(k); n = n[:-3] if n.endswith('_jp') else n; q = OVR.get(n, tr[k]).split('/'); p = None
         for e in ('.dds', '.mix'):
             t = os.path.join(_R, 'work', 'x', 'lng_jp', d, n + '_jp' + e); p = t if os.path.exists(t) else p
         w, h, x0 = anchor(p); m = len(q); key = d + '/' + n

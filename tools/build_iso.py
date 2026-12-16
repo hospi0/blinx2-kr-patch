@@ -11,7 +11,7 @@ def xbe(d):
     o[h + 36:h + 56] = hashlib.sha1(struct.pack('<I', rs) + o[ra:ra + rs]).digest(); return bytes(o)
 def pack(d):
     E = {e[0]: e for e in ipk.entries(d)}; new = {}; kr = os.path.join(R, 'work', 'kr')
-    for p in glob.glob(os.path.join(kr, '*', '*')): n = 'lng_us\\' + os.path.relpath(p, kr); assert n in E, n; new[n] = open(p, 'rb').read(); assert len(new[n]) == E[n][4]
+    for p in glob.glob(os.path.join(kr, '*', '*')): n = 'lng_us\\' + os.path.relpath(p, kr); assert n in E, n; new[n] = open(p, 'rb').read(); assert len(new[n]) == E[n][4] or os.path.basename(p) == 'h_b2_nowloading_us.dds' and len(new[n]) == 8320, n      # 불러오는 중만 다른 네 언어와 같은 256×32
     c = 0; nest = {}
     for n, e in E.items():
         if n.endswith('.ipk'):
